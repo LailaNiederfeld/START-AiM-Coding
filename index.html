@@ -103,6 +103,9 @@
     .meal-detail-heading { color: var(--ink); font-weight: 700; }
     .macro-strip { display: flex; flex-wrap: wrap; gap: 8px 15px; margin-top: 5px; color: var(--ink); }
     .macro-strip span { color: var(--muted); }
+    .recipe-weights { margin-top: 8px; color: var(--ink); }
+    .recipe-steps { margin-top: 8px; padding-top: 7px; border-top: 1px solid #e7ebe4; }
+    .recipe-label { color: var(--ink); font-weight: 700; }
     .nutrition-panel { padding-bottom: 5px; }
     .coverage-overview { padding: 16px 17px 13px; border-bottom: 1px solid var(--line); }
     .coverage-score { display: flex; align-items: baseline; gap: 6px; }
@@ -147,10 +150,17 @@
     .shopping-progress { margin: 15px 18px 2px; color: var(--muted); font-size: 10px; }
     .shopping-progress strong { color: var(--ink); }
     .shopping-list { padding: 7px 18px 17px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 22px; }
+    .shopping-row { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 5px; border-bottom: 1px solid #edf0eb; }
     .shopping-item { display: flex; align-items: center; gap: 9px; min-height: 39px; border-bottom: 1px solid #edf0eb; font-size: 11px; }
+    .shopping-row .shopping-item { min-width: 0; border-bottom: 0; }
     .shopping-item input { width: 15px; height: 15px; accent-color: var(--forest); cursor: pointer; }
+    .shopping-item input:disabled { cursor: default; }
     .shopping-item.checked span { color: #9aa39b; text-decoration: line-through; }
     .item-count { margin-left: auto; color: var(--muted); font-size: 9px; }
+    .shopping-avoid { border: 0; background: none; padding: 5px; color: var(--muted); font-size: 9px; cursor: pointer; }
+    .shopping-avoid:hover { color: #bd5b43; }
+    .plan-warning { display: none; grid-column: 1 / -1; padding: 10px 12px; border-left: 2px solid var(--amber); background: #fbf8ef; color: #6d624a; font-size: 10px; line-height: 1.5; }
+    .plan-warning.visible { display: block; }
     .log-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
     .log-form { padding: 16px 18px 18px; }
     .log-form label { display: block; color: #56625a; font-size: 10px; font-weight: 700; margin-bottom: 6px; }
@@ -328,6 +338,7 @@
           </div>
           <div class="heading-actions">
             <button class="button" id="print-button" title="Print this plan">Print plan</button>
+            <button class="button" id="preferences-action">Food preferences</button>
             <button class="button primary" id="profile-action">Edit profile</button>
           </div>
         </div>
@@ -342,6 +353,7 @@
 
         <section class="view active" id="view-week" aria-label="Weekly meal plan">
           <div class="workspace">
+            <div class="plan-warning" id="plan-warning" role="status"></div>
             <section class="panel">
               <div class="panel-head"><div><h2 class="panel-title">Your menu</h2><div class="panel-meta">Four meals per day · 28 this week</div></div><button class="button" id="today-button">Today</button></div>
               <div class="day-switcher" id="day-switcher" role="tablist" aria-label="Choose a day"></div>
@@ -442,12 +454,28 @@
       </form>
     </section>
   </div>
+  <div class="modal-backdrop" id="preferences-modal" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="preferences-title">
+      <div class="modal-header"><div><h2 id="preferences-title">Food preferences</h2><p>Shape the meals and shopping list around your kitchen.</p></div><button class="close-button" id="close-preferences" aria-label="Close food preferences">×</button></div>
+      <form class="profile-form" id="preferences-form">
+        <div class="form-grid">
+          <div class="field full"><label for="likes-input">Foods you enjoy</label><input id="likes-input" name="likes" type="text" placeholder="lentils, mushrooms, oats"></div>
+          <div class="field full"><label for="pantry-input">Already have at home</label><input id="pantry-input" name="pantry" type="text" placeholder="oats, rice, peanut butter"></div>
+          <div class="field full"><label for="avoid-input">Exclude from meals</label><input id="avoid-input" name="avoid" type="text" placeholder="tofu, mushrooms"></div>
+          <div class="field full"><label for="style-input">Cuisine preference</label><select id="style-input" name="style"><option value="any">A little of everything</option><option value="mediterranean">Mediterranean</option><option value="asian">East Asian inspired</option><option value="mexican">Mexican inspired</option><option value="indian">South Asian inspired</option></select></div>
+        </div>
+        <p class="form-footnote">Enter comma-separated foods. Liked and pantry foods influence meal selection; pantry items remain in recipes but are removed from the amount to buy. Exclusions filter meals by ingredient. This small starter menu may show a warning if every choice in a meal category is excluded.</p>
+        <div class="form-actions"><button class="button" type="button" id="cancel-preferences">Cancel</button><button class="button primary" type="submit">Regenerate week</button></div>
+      </form>
+    </section>
+  </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     const nutrients = ["fiber", "calcium", "iron", "omega3", "zinc", "iodine", "b12", "vitamin_d", "folate", "vitamin_c"];
     const profileDefaults = { age: 30, height: 170, weight: 68, sex: "female", activity: 1.45, goal: "maintain" };
     const profile = { ...profileDefaults, ...JSON.parse(localStorage.getItem("plantPlateProfile") || "{}") };
+    let preferences = { likes: "", pantry: "", avoid: "", style: "any", ...JSON.parse(localStorage.getItem("plantPlatePreferences") || "{}") };
     const checkedItems = new Set(JSON.parse(localStorage.getItem("plantPlateShopping") || "[]"));
     const foodLogs = JSON.parse(localStorage.getItem("plantPlateFoodLogs") || "{}");
     let plan;
@@ -475,7 +503,7 @@
         const response = await fetch("/api/plan", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(profile)
+          body: JSON.stringify({ ...profile, preferences })
         });
         if (!response.ok) throw new Error("Plan request failed");
         plan = await response.json();
@@ -520,7 +548,7 @@
             <span><span class="meal-name">${meal.name}</span><span class="meal-detail">${meal.detail}</span></span>
             <span class="meal-numbers"><span><strong>${format(meal.kcal)}</strong> kcal</span><span><strong>${format(meal.protein)}</strong>g protein</span><span class="meal-caret" aria-hidden="true">⌄</span></span>
           </button>
-          <div class="meal-details"><span class="meal-detail-heading">What's in it</span><br>${meal.ingredients.join(" · ")}<div class="macro-strip"><span>Carbs <b>${format(meal.carbs, 1)}g</b></span><span>Fat <b>${format(meal.fat, 1)}g</b></span><span>Fiber <b>${format(meal.fiber, 1)}g</b></span><span>Iron <b>${format(meal.iron, 1)}mg</b></span></div></div>
+          <div class="meal-details"><div class="recipe-weights"><span class="recipe-label">Ingredients for 1 serving:</span> ${meal.recipe_ingredients.map(item => `${item.grams} g ${item.name}`).join(" · ")}</div><div class="recipe-steps"><span class="recipe-label">Method:</span> ${meal.steps}</div><div class="macro-strip"><span>Carbs <b>${format(meal.carbs, 1)}g</b></span><span>Fat <b>${format(meal.fat, 1)}g</b></span><span>Fiber <b>${format(meal.fiber, 1)}g</b></span><span>Iron <b>${format(meal.iron, 1)}mg</b></span></div></div>
         </article>`).join("");
       document.querySelectorAll(".meal-button").forEach(button => button.addEventListener("click", () => {
         const details = button.nextElementSibling;
@@ -568,16 +596,25 @@
 
     function renderShopping() {
       const filter = document.getElementById("shopping-search").value.trim().toLowerCase();
-      const items = plan.shopping.filter(([name]) => name.includes(filter));
-      document.getElementById("shopping-progress").innerHTML = `<strong>${checkedItems.size} of ${plan.shopping.length}</strong> items checked`;
-      document.getElementById("shopping-list").innerHTML = items.length ? items.map(([name, count]) => {
-        const checked = checkedItems.has(name);
-        return `<label class="shopping-item ${checked ? "checked" : ""}"><input type="checkbox" data-item="${name}" ${checked ? "checked" : ""}><span>${name}</span><span class="item-count">${count} meals</span></label>`;
+      const items = plan.shopping.filter(item => item.name.includes(filter));
+      const checkedCount = plan.shopping.filter(item => item.in_pantry || checkedItems.has(item.name)).length;
+      document.getElementById("shopping-progress").innerHTML = `<strong>${checkedCount} of ${plan.shopping.length}</strong> items already at home or checked off`;
+      document.getElementById("shopping-list").innerHTML = items.length ? items.map(item => {
+        const checked = item.in_pantry || checkedItems.has(item.name);
+        const amount = item.in_pantry ? "In pantry" : `${format(item.grams_needed)} g to buy`;
+        return `<div class="shopping-row"><label class="shopping-item ${checked ? "checked" : ""}"><input type="checkbox" data-item="${escapeHtml(item.name)}" ${checked ? "checked" : ""} ${item.in_pantry ? "disabled" : ""}><span>${escapeHtml(item.name)}</span><span class="item-count">${amount} · ${item.meals} meals</span></label><button class="shopping-avoid" data-avoid-shopping="${escapeHtml(item.name)}" aria-label="Avoid ${escapeHtml(item.name)} and regenerate meals" title="Exclude ${escapeHtml(item.name)} and regenerate meals">Avoid</button></div>`;
       }).join("") : '<div class="empty-state">No ingredients match that search.</div>';
       document.querySelectorAll(".shopping-item input").forEach(input => input.addEventListener("change", () => {
         input.checked ? checkedItems.add(input.dataset.item) : checkedItems.delete(input.dataset.item);
         localStorage.setItem("plantPlateShopping", JSON.stringify([...checkedItems]));
         renderShopping();
+      }));
+      document.querySelectorAll("[data-avoid-shopping]").forEach(button => button.addEventListener("click", async () => {
+        const ingredient = button.dataset.avoidShopping;
+        preferences.avoid = [...new Set([...preferences.avoid.split(",").map(item => item.trim()).filter(Boolean), ingredient])].join(", ");
+        localStorage.setItem("plantPlatePreferences", JSON.stringify(preferences));
+        await loadPlan();
+        showToast(`${ingredient} excluded from the regenerated week.`);
       }));
     }
 
@@ -637,6 +674,10 @@
       renderNutrients();
       renderShopping();
       renderFoodLog();
+      const warnings = plan.preference_warnings || [];
+      const warning = document.getElementById("plan-warning");
+      warning.textContent = warnings.join(" ");
+      warning.classList.toggle("visible", warnings.length > 0);
     }
 
     function showView(name) {
@@ -659,7 +700,17 @@
       document.getElementById("age").focus();
     }
 
+    function openPreferences() {
+      for (const [key, value] of Object.entries(preferences)) {
+        const field = document.getElementById(`${key}-input`);
+        if (field) field.value = value;
+      }
+      document.getElementById("preferences-modal").classList.add("open");
+      document.getElementById("likes-input").focus();
+    }
+
     function closeProfile() { document.getElementById("profile-modal").classList.remove("open"); }
+    function closePreferences() { document.getElementById("preferences-modal").classList.remove("open"); }
 
     function showToast(message) {
       const toast = document.getElementById("toast");
@@ -672,11 +723,15 @@
     document.querySelectorAll(".nav-button").forEach(button => button.addEventListener("click", () => showView(button.dataset.view)));
     document.querySelectorAll("[data-go]").forEach(button => button.addEventListener("click", () => showView(button.dataset.go)));
     document.getElementById("profile-action").addEventListener("click", openProfile);
+    document.getElementById("preferences-action").addEventListener("click", openPreferences);
     document.getElementById("open-profile").addEventListener("click", openProfile);
     document.getElementById("close-profile").addEventListener("click", closeProfile);
     document.getElementById("cancel-profile").addEventListener("click", closeProfile);
+    document.getElementById("close-preferences").addEventListener("click", closePreferences);
+    document.getElementById("cancel-preferences").addEventListener("click", closePreferences);
     document.getElementById("profile-modal").addEventListener("click", event => { if (event.target.id === "profile-modal") closeProfile(); });
-    document.addEventListener("keydown", event => { if (event.key === "Escape") closeProfile(); });
+    document.getElementById("preferences-modal").addEventListener("click", event => { if (event.target.id === "preferences-modal") closePreferences(); });
+    document.addEventListener("keydown", event => { if (event.key === "Escape") { closeProfile(); closePreferences(); } });
     document.getElementById("profile-form").addEventListener("submit", async event => {
       event.preventDefault();
       const data = new FormData(event.currentTarget);
@@ -685,6 +740,15 @@
       closeProfile();
       await loadPlan();
       showToast("Your plan has been updated.");
+    });
+    document.getElementById("preferences-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      preferences = Object.fromEntries(data.entries());
+      localStorage.setItem("plantPlatePreferences", JSON.stringify(preferences));
+      closePreferences();
+      await loadPlan();
+      showToast("Your meals and shopping list have been updated.");
     });
     document.getElementById("food-log-form").addEventListener("submit", async event => {
       event.preventDefault();

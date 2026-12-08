@@ -56,6 +56,34 @@ SCHEDULE = [
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 LOG_NUTRIENT_KEYS = ["kcal", "protein", "carbs", "fat", *NUTRIENTS]
 
+RECIPE_DATA = {
+	"Blueberry chia oats": ({"rolled oats": 50, "fortified soy milk": 200, "chia seeds": 12, "blueberries": 75, "pumpkin seeds": 10}, "Simmer oats in soy milk until creamy. Stir in chia, top with blueberries and pumpkin seeds."),
+	"Tofu scramble toast": ({"firm tofu": 140, "spinach": 40, "mushrooms": 70, "sourdough bread": 70, "nutritional yeast": 5}, "Crumble and pan-sear tofu. Add sliced mushrooms and spinach; finish with nutritional yeast and serve on toasted sourdough."),
+	"Peanut butter banana bowl": ({"fortified soy yogurt": 170, "banana": 100, "peanut butter": 16, "hemp seeds": 10, "wholegrain granola": 35}, "Spoon soy yogurt into a bowl. Add sliced banana, granola, peanut butter and hemp seeds."),
+	"Savory chickpea pancakes": ({"chickpea flour": 70, "tomatoes": 80, "avocado": 50, "lemon": 15, "parsley": 5}, "Whisk chickpea flour with water and seasoning, then cook small pancakes in a non-stick pan. Serve with tomato, avocado, lemon and parsley."),
+	"Lemony lentil quinoa bowl": ({"green lentils": 150, "quinoa": 100, "kale": 50, "tahini": 15, "lemon": 15}, "Cook lentils and quinoa separately. Massage chopped kale with lemon; serve with tahini thinned with water."),
+	"Crispy tofu grain bowl": ({"firm tofu": 140, "brown rice": 150, "edamame": 70, "broccoli": 100, "sesame seeds": 8}, "Bake or pan-crisp cubed tofu. Steam broccoli and edamame; serve with rice and sesame."),
+	"Smoky black bean tacos": ({"black beans": 150, "corn tortillas": 75, "red cabbage": 60, "avocado": 45, "lime": 15}, "Warm seasoned black beans. Fill warm tortillas and top with shredded cabbage, avocado and lime."),
+	"Tempeh soba salad": ({"tempeh": 100, "soba noodles": 140, "cucumber": 80, "edamame": 60, "ginger": 5}, "Cook soba and rinse cool. Sear tempeh; toss with cucumber, edamame and a ginger-soy dressing."),
+	"Mediterranean chickpea plate": ({"chickpeas": 140, "whole wheat pita": 60, "cucumber": 80, "tomatoes": 100, "hummus": 45}, "Warm chickpeas with paprika and cumin. Serve with pita, chopped cucumber and tomato, and hummus."),
+	"Red lentil coconut dal": ({"red lentils": 85, "light coconut milk": 80, "spinach": 40, "brown rice": 130, "tomato passata": 100}, "Simmer lentils with passata, coconut milk, spices and water until soft. Fold in spinach and serve with cooked rice."),
+	"Miso-glazed tofu tray bake": ({"firm tofu": 140, "sweet potato": 160, "broccoli": 100, "brown rice": 100, "white miso": 12}, "Roast cubed sweet potato and tofu until golden. Add broccoli for the final 12 minutes; brush tofu with thinned miso and serve with rice."),
+	"Walnut mushroom bolognese": ({"green lentils": 100, "mushrooms": 100, "walnuts": 15, "whole wheat pasta": 75, "tomato passata": 150}, "Cook pasta. Simmer chopped mushrooms, lentils and passata; stir through chopped walnuts and serve over pasta."),
+	"Harissa chickpea couscous": ({"chickpeas": 130, "whole wheat couscous": 75, "red peppers": 80, "kale": 45, "harissa": 10}, "Cover couscous with boiling water and rest. Roast or pan-cook pepper and chickpeas with harissa; fold through kale and serve over couscous."),
+	"Peanut tempeh stir-fry": ({"tempeh": 100, "soba noodles": 130, "bok choy": 100, "carrots": 70, "peanut butter": 16}, "Cook noodles. Sear tempeh, add sliced vegetables, then toss with peanut butter, lime and a splash of water."),
+	"Apple, almonds & fortified soy latte": ({"apple": 180, "almonds": 20, "fortified soy milk": 200}, "Slice the apple and serve with almonds. Warm or steam soy milk for a latte; use coffee if desired."),
+	"Edamame & orange": ({"edamame": 100, "orange": 130, "flaky sea salt": 1}, "Steam edamame until tender and season lightly. Serve with a peeled orange."),
+	"Hummus, carrots & pumpkin seeds": ({"hummus": 50, "carrots": 100, "wholegrain crackers": 30, "pumpkin seeds": 10}, "Slice carrots into batons. Plate with hummus, crackers and pumpkin seeds."),
+	"Berry soy yogurt & flax": ({"fortified soy yogurt": 170, "mixed berries": 100, "ground flaxseed": 10}, "Spoon soy yogurt into a bowl and top with berries and ground flaxseed."),
+}
+
+MEAL_STYLES = {
+	"Blueberry chia oats": "any", "Tofu scramble toast": "any", "Peanut butter banana bowl": "any", "Savory chickpea pancakes": "mediterranean",
+	"Lemony lentil quinoa bowl": "mediterranean", "Crispy tofu grain bowl": "asian", "Smoky black bean tacos": "mexican", "Tempeh soba salad": "asian", "Mediterranean chickpea plate": "mediterranean",
+	"Red lentil coconut dal": "indian", "Miso-glazed tofu tray bake": "asian", "Walnut mushroom bolognese": "mediterranean", "Harissa chickpea couscous": "mediterranean", "Peanut tempeh stir-fry": "asian",
+	"Apple, almonds & fortified soy latte": "any", "Edamame & orange": "any", "Hummus, carrots & pumpkin seeds": "any", "Berry soy yogurt & flax": "any",
+}
+
 # Typical portions, approximate cooked/raw weights in grams, and nutrition per portion.
 FOOD_REFERENCE = [
 	("oats", ["rolled oats", "oatmeal", "oats"], 40, 80, [152, 5.3, 27, 2.7, 4.1, 21, 1.7, 0.1, 1.3, 2, 0, 0, 22, 0]),
@@ -158,6 +186,13 @@ def estimate_food_log(description):
 
 
 def build_plan(profile):
+	preferences = profile.get("preferences", {})
+	if not isinstance(preferences, dict):
+		preferences = {}
+	likes = [item.strip().lower() for item in str(preferences.get("likes", "")).split(",") if item.strip()]
+	pantry = [item.strip().lower() for item in str(preferences.get("pantry", "")).split(",") if item.strip()]
+	avoid = [item.strip().lower() for item in str(preferences.get("avoid", "")).split(",") if item.strip()]
+	style = str(preferences.get("style", "any")).lower()
 	age = max(18, min(80, int(profile.get("age", 30))))
 	height = max(140, min(210, float(profile.get("height", 170))))
 	weight = max(40, min(180, float(profile.get("weight", 68))))
@@ -182,11 +217,35 @@ def build_plan(profile):
 	targets["protein"] = round(weight * 0.8)
 
 	days = []
+	shopping_totals = {}
+	selected_counts = {}
+	preference_warnings = []
 	for day_name, selection in zip(DAYS, SCHEDULE):
-		meals = [
-			dict(MEALS[category][index], category=category)
-			for category, index in zip(MEALS, selection)
-		]
+		meals = []
+		for category, preferred_index in zip(MEALS, selection):
+			candidates = []
+			for index, option in enumerate(MEALS[category]):
+				recipe = RECIPE_DATA[option["name"]][0]
+				ingredients = list(recipe)
+				if any(term in ingredient.lower() for term in avoid for ingredient in ingredients):
+					continue
+				like_score = sum(1 for term in likes for ingredient in ingredients if term in ingredient.lower())
+				pantry_score = sum(1 for term in pantry for ingredient in ingredients if term in ingredient.lower())
+				style_score = 3 if style != "any" and MEAL_STYLES[option["name"]] == style else 0
+				variety_penalty = selected_counts.get(option["name"], 0) * 2
+				preferred_bonus = 1 if index == preferred_index else 0
+				candidates.append((like_score * 8 + pantry_score * 2 + style_score + preferred_bonus - variety_penalty, index))
+			if not candidates:
+				preference_warnings.append(f"{category.title()} had no options left after exclusions; one excluded ingredient may still appear.")
+				candidates = [(0, index) for index in range(len(MEALS[category]))]
+			selected_index = max(candidates)[1]
+			selected = dict(MEALS[category][selected_index], category=category)
+			recipe_ingredients, directions = RECIPE_DATA[selected["name"]]
+			selected["ingredients"] = list(recipe_ingredients)
+			selected["steps"] = directions
+			selected["recipe_ingredients"] = []
+			meals.append(selected)
+			selected_counts[selected["name"]] = selected_counts.get(selected["name"], 0) + 1
 		raw_calories = sum(meal["kcal"] for meal in meals)
 		scale = calorie_target / raw_calories
 		totals = {key: 0.0 for key in ["kcal", "protein", "carbs", "fat", *NUTRIENTS]}
@@ -194,23 +253,35 @@ def build_plan(profile):
 			for key in totals:
 				meal[key] = round(meal[key] * scale, 1)
 				totals[key] += meal[key]
+			recipe_ingredients, directions = RECIPE_DATA[meal["name"]]
+			for ingredient, grams in recipe_ingredients.items():
+				adjusted_grams = max(1, round(grams * scale))
+				meal["recipe_ingredients"].append({"name": ingredient, "grams": adjusted_grams})
+				if ingredient not in shopping_totals:
+					shopping_totals[ingredient] = {"name": ingredient, "grams": 0, "meals": 0}
+				shopping_totals[ingredient]["grams"] += adjusted_grams
+				shopping_totals[ingredient]["meals"] += 1
 		totals["kcal"] = round(totals["kcal"])
 		days.append({"name": day_name, "meals": meals, "totals": totals})
 
 	weekly = {key: round(sum(day["totals"][key] for day in days) / len(days), 1) for key in days[0]["totals"]}
-	shopping = {}
-	for day in days:
-		for meal in day["meals"]:
-			for ingredient in meal["ingredients"]:
-				shopping[ingredient] = shopping.get(ingredient, 0) + 1
+	shopping = []
+	for ingredient in sorted(shopping_totals):
+		item = shopping_totals[ingredient]
+		in_pantry = any(term in ingredient.lower() for term in pantry)
+		item["in_pantry"] = in_pantry
+		item["grams_needed"] = 0 if in_pantry else item["grams"]
+		shopping.append(item)
 
 	return {
 		"days": days,
 		"targets": targets,
 		"weekly_average": weekly,
-		"shopping": sorted(shopping.items()),
+		"shopping": shopping,
 		"calorie_target": calorie_target,
 		"nutrients": NUTRIENTS,
+		"preferences": {"likes": likes, "pantry": pantry, "avoid": avoid, "style": style},
+		"preference_warnings": preference_warnings,
 	}
 
 
