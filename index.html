@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f5ef">
+  <title>Plant Plate — your weekly vegan nutrition plan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f3f5ef;
+      --white: #fff;
+      --ink: #1d2924;
+      --muted: #78827b;
+      --line: #e4e9e1;
+      --forest: #244d3b;
+      --forest-deep: #173a2c;
+      --sage: #dce8cb;
+      --lime: #d6eb9b;
+      --coral: #e77e64;
+      --amber: #e7b558;
+      --blue: #7394ab;
+      --radius: 10px;
+      font-family: "DM Sans", sans-serif;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); min-width: 320px; }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    .app-shell { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar { position: sticky; top: 0; height: 100vh; padding: 28px 18px 20px; background: var(--forest-deep); color: #f6f7f2; display: flex; flex-direction: column; }
+    .brand { display: flex; gap: 11px; align-items: center; padding: 0 10px; }
+    .brand-mark { width: 31px; height: 31px; background: var(--lime); color: var(--forest-deep); border-radius: 9px 9px 9px 3px; display: grid; place-items: center; font-family: "DM Serif Display", serif; font-size: 19px; }
+    .brand-name { font-family: "DM Serif Display", serif; font-size: 20px; letter-spacing: 0; }
+    .brand-caption { display: block; color: #a4b9aa; font-size: 9px; font-weight: 700; letter-spacing: 1.2px; margin-top: 1px; }
+    .nav-label { color: #90a99a; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; margin: 48px 10px 12px; text-transform: uppercase; }
+    .nav-list { display: grid; gap: 5px; }
+    .nav-button { min-height: 43px; width: 100%; padding: 0 11px; border: 0; border-radius: 7px; background: transparent; color: #c3d0c8; cursor: pointer; display: flex; align-items: center; gap: 12px; text-align: left; font-size: 13px; transition: background .18s, color .18s; }
+    .nav-button:hover { color: white; background: #294d3d; }
+    .nav-button.active { color: var(--forest-deep); background: var(--lime); font-weight: 700; }
+    .nav-symbol { width: 18px; text-align: center; font-size: 16px; }
+    .sidebar-bottom { margin-top: auto; }
+    .profile-button { width: 100%; display: flex; align-items: center; gap: 10px; padding: 14px 8px 4px; background: none; border: 0; border-top: 1px solid #355747; color: white; text-align: left; cursor: pointer; }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #b7d08e; color: var(--forest-deep); font-weight: 700; font-size: 12px; }
+    .profile-copy { min-width: 0; flex: 1; }
+    .profile-name { display: block; font-size: 12px; font-weight: 700; }
+    .profile-sub { display: block; margin-top: 3px; color: #a4b9aa; font-size: 10px; }
+    .profile-arrow { color: #a4b9aa; font-size: 18px; }
+    .main { min-width: 0; }
+    .topbar { height: 67px; padding: 0 42px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,.55); }
+    .crumb { color: var(--muted); font-size: 12px; }
+    .crumb strong { color: var(--ink); font-weight: 600; }
+    .week-date { color: var(--muted); font-size: 11px; }
+    .content { max-width: 1480px; margin: 0 auto; padding: 37px 42px 56px; }
+    .page-heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 25px; }
+    .eyebrow { color: var(--forest); font-size: 10px; letter-spacing: 1.5px; font-weight: 700; text-transform: uppercase; }
+    h1 { margin: 7px 0 0; font: 400 34px/1.12 "DM Serif Display", serif; letter-spacing: 0; }
+    .heading-note { color: var(--muted); font-size: 12px; margin: 9px 0 0; }
+    .heading-actions { display: flex; gap: 8px; align-items: center; }
+    .button { border: 1px solid var(--line); min-height: 37px; border-radius: 6px; background: var(--white); padding: 0 13px; font-size: 11px; font-weight: 700; cursor: pointer; transition: border-color .18s, transform .18s; }
+    .button:hover { border-color: #9caa9f; transform: translateY(-1px); }
+    .button.primary { background: var(--forest); color: white; border-color: var(--forest); }
+    .button.primary:hover { background: var(--forest-deep); }
+    .summary-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 23px; }
+    .summary { min-height: 98px; padding: 15px 16px 13px; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); }
+    .summary-top { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 10px; font-weight: 600; }
+    .summary-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--coral); }
+    .summary:nth-child(2) .summary-dot { background: var(--forest); }
+    .summary:nth-child(3) .summary-dot { background: var(--amber); }
+    .summary:nth-child(4) .summary-dot { background: var(--blue); }
+    .summary-value { margin-top: 8px; font: 400 23px/1 "DM Serif Display", serif; }
+    .summary-value small { color: var(--muted); font: 500 10px "DM Sans", sans-serif; }
+    .summary-foot { margin-top: 6px; color: var(--muted); font-size: 9px; }
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 292px; gap: 18px; align-items: start; }
+    .panel { min-width: 0; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); }
+    .panel-head { padding: 17px 18px 14px; display: flex; justify-content: space-between; gap: 12px; align-items: center; border-bottom: 1px solid var(--line); }
+    .panel-title { margin: 0; font-size: 13px; font-weight: 700; }
+    .panel-meta { color: var(--muted); font-size: 10px; margin-top: 4px; }
+    .day-switcher { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); padding: 12px 14px 8px; gap: 5px; }
+    .day-button { min-width: 0; border: 0; border-radius: 6px; background: transparent; height: 43px; color: var(--muted); cursor: pointer; font-size: 10px; }
+    .day-button span { display: block; font-weight: 700; font-size: 11px; color: var(--ink); margin-bottom: 4px; }
+    .day-button:hover { background: #f3f6f0; }
+    .day-button.active { background: var(--forest); color: #d7e5d7; }
+    .day-button.active span { color: white; }
+    .day-target { margin: 0 18px 12px; padding: 10px 12px; border-radius: 6px; background: #f5f7f2; display: flex; justify-content: space-between; align-items: center; gap: 10px; color: var(--muted); font-size: 10px; }
+    .day-target strong { color: var(--ink); font-size: 11px; }
+    .meal-list { padding: 0 18px 14px; }
+    .meal-row { border-top: 1px solid var(--line); }
+    .meal-button { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 10px; width: 100%; align-items: center; padding: 14px 0; text-align: left; border: 0; background: transparent; cursor: pointer; }
+    .meal-time { color: var(--forest); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+    .meal-name { display: block; font-size: 12px; font-weight: 700; }
+    .meal-detail { display: block; overflow: hidden; color: var(--muted); text-overflow: ellipsis; white-space: nowrap; font-size: 10px; margin-top: 4px; }
+    .meal-numbers { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 9px; white-space: nowrap; }
+    .meal-numbers strong { color: var(--ink); font-size: 11px; }
+    .meal-caret { color: #89938b; font-size: 14px; transition: transform .18s; }
+    .meal-button[aria-expanded="true"] .meal-caret { transform: rotate(180deg); }
+    .meal-details { display: none; margin: -4px 0 13px 68px; padding: 11px 12px; background: #f7f8f5; border-radius: 6px; color: var(--muted); font-size: 10px; line-height: 1.7; }
+    .meal-details.open { display: block; animation: reveal .2s ease-out; }
+    .meal-detail-heading { color: var(--ink); font-weight: 700; }
+    .macro-strip { display: flex; flex-wrap: wrap; gap: 8px 15px; margin-top: 5px; color: var(--ink); }
+    .macro-strip span { color: var(--muted); }
+    .nutrition-panel { padding-bottom: 5px; }
+    .coverage-overview { padding: 16px 17px 13px; border-bottom: 1px solid var(--line); }
+    .coverage-score { display: flex; align-items: baseline; gap: 6px; }
+    .coverage-score strong { font: 400 31px/1 "DM Serif Display", serif; }
+    .coverage-score span { color: var(--muted); font-size: 10px; }
+    .coverage-caption { color: var(--muted); font-size: 10px; margin-top: 5px; }
+    .nutrient-list { padding: 5px 17px 8px; }
+    .nutrient-row { padding: 9px 0 8px; border-bottom: 1px solid #edf0eb; }
+    .nutrient-line { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; }
+    .nutrient-line strong { font-weight: 600; }
+    .nutrient-number { color: var(--muted); white-space: nowrap; font-size: 9px; }
+    .progress { height: 4px; margin-top: 7px; border-radius: 9px; background: #edf0eb; overflow: hidden; }
+    .progress span { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--forest); transition: width .45s ease; }
+    .progress span.low { background: var(--coral); }
+    .coverage-status { display: flex; justify-content: space-between; gap: 10px; margin-top: 5px; color: var(--muted); font-size: 9px; }
+    .status-low { color: #bd5b43; }
+    .notice { margin: 0 14px 12px; padding: 10px 11px; border-left: 2px solid var(--amber); background: #fbf8ef; color: #6d624a; font-size: 9px; line-height: 1.6; }
+    .notice strong { color: #51462e; }
+    .gap-guidance { display: grid; gap: 6px; margin: 0 14px 13px; }
+    .gap-item { padding: 8px 9px; border-radius: 5px; background: #f7f8f5; color: var(--muted); font-size: 9px; line-height: 1.55; }
+    .gap-item strong { color: var(--ink); }
+    .view { display: none; }
+    .view.active { display: block; animation: reveal .28s ease-out; }
+    @keyframes reveal { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .nutrients-view { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 18px; align-items: start; }
+    .nutrient-table { padding: 3px 18px 12px; }
+    .table-row { display: grid; grid-template-columns: minmax(110px, 1fr) minmax(120px, 1.4fr) 90px 78px; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: 10px; }
+    .table-row:last-child { border-bottom: 0; }
+    .table-heading { color: var(--muted); font-size: 9px; text-transform: uppercase; letter-spacing: .5px; }
+    .table-progress { height: 5px; border-radius: 9px; background: #edf0eb; overflow: hidden; }
+    .table-progress span { height: 100%; display: block; background: var(--forest); }
+    .table-progress span.low { background: var(--coral); }
+    .table-percent { text-align: right; color: var(--muted); }
+    .info-panel { padding: 18px; }
+    .info-panel h2 { font: 400 20px "DM Serif Display", serif; margin: 0 0 11px; }
+    .info-panel p { margin: 0 0 12px; color: var(--muted); font-size: 11px; line-height: 1.65; }
+    .info-panel p:last-child { margin-bottom: 0; }
+    .shopping-layout { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 18px; align-items: start; }
+    .shopping-tools { display: flex; align-items: center; gap: 10px; }
+    .search-input { width: 190px; height: 34px; padding: 0 10px; border: 1px solid var(--line); border-radius: 5px; outline: 0; font-size: 10px; }
+    .search-input:focus, input:focus, select:focus { border-color: #748e7c; box-shadow: 0 0 0 2px #e3ebe2; outline: 0; }
+    .shopping-progress { margin: 15px 18px 2px; color: var(--muted); font-size: 10px; }
+    .shopping-progress strong { color: var(--ink); }
+    .shopping-list { padding: 7px 18px 17px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 22px; }
+    .shopping-item { display: flex; align-items: center; gap: 9px; min-height: 39px; border-bottom: 1px solid #edf0eb; font-size: 11px; }
+    .shopping-item input { width: 15px; height: 15px; accent-color: var(--forest); cursor: pointer; }
+    .shopping-item.checked span { color: #9aa39b; text-decoration: line-through; }
+    .item-count { margin-left: auto; color: var(--muted); font-size: 9px; }
+    .log-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 18px; align-items: start; }
+    .log-form { padding: 16px 18px 18px; }
+    .log-form label { display: block; color: #56625a; font-size: 10px; font-weight: 700; margin-bottom: 6px; }
+    .log-form textarea { display: block; width: 100%; min-height: 100px; resize: vertical; border: 1px solid var(--line); border-radius: 6px; padding: 11px; color: var(--ink); font: 11px/1.6 "DM Sans", sans-serif; }
+    .log-form textarea::placeholder { color: #9aa39b; }
+    .log-form textarea:focus { border-color: #748e7c; box-shadow: 0 0 0 2px #e3ebe2; outline: 0; }
+    .log-form-tools { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-top: 12px; }
+    .log-meal-select { height: 36px; border: 1px solid var(--line); border-radius: 5px; background: white; padding: 0 9px; color: var(--ink); font-size: 10px; }
+    .log-hint { color: var(--muted); font-size: 9px; line-height: 1.55; margin: 8px 0 0; }
+    .log-error { color: #bd5b43; font-size: 10px; margin-top: 9px; }
+    .log-day-switcher { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; padding: 12px 14px 8px; }
+    .log-day-button { min-width: 0; height: 39px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer; font-size: 10px; }
+    .log-day-button:hover { background: #f3f6f0; }
+    .log-day-button.active { background: var(--forest); color: white; font-weight: 700; }
+    .log-entry-list { padding: 0 18px 15px; }
+    .log-entry { padding: 12px 0; border-top: 1px solid var(--line); }
+    .log-entry-top { display: flex; justify-content: space-between; gap: 10px; align-items: start; }
+    .log-entry-meal { color: var(--forest); font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+    .log-entry-time { color: var(--muted); font-size: 9px; }
+    .log-entry-description { margin-top: 5px; font-size: 11px; line-height: 1.5; overflow-wrap: anywhere; }
+    .log-entry-estimate { margin-top: 6px; color: var(--muted); font-size: 9px; line-height: 1.5; }
+    .log-entry-estimate strong { color: var(--ink); }
+    .log-entry-warning { margin-top: 5px; color: #9b653a; font-size: 9px; line-height: 1.5; }
+    .log-delete { border: 0; background: none; color: var(--muted); cursor: pointer; padding: 2px 4px; font-size: 10px; }
+    .log-delete:hover { color: #bd5b43; }
+    .log-empty { color: var(--muted); padding: 17px 0 4px; font-size: 10px; }
+    .consumed-summary { padding: 16px 17px 13px; border-bottom: 1px solid var(--line); }
+    .consumed-energy { display: flex; align-items: baseline; gap: 5px; font: 400 26px/1 "DM Serif Display", serif; }
+    .consumed-energy span { color: var(--muted); font: 500 10px "DM Sans", sans-serif; }
+    .consumed-summary p { color: var(--muted); font-size: 9px; margin: 6px 0 0; }
+    .consumed-macros { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+    .consumed-macro { padding: 8px 7px; border-radius: 5px; background: #f5f7f2; }
+    .consumed-macro span { display: block; color: var(--muted); font-size: 8px; text-transform: uppercase; letter-spacing: .4px; }
+    .consumed-macro strong { display: block; margin-top: 5px; font: 400 17px "DM Serif Display", serif; }
+    .consumed-list { padding: 5px 15px 9px; }
+    .consumed-list .nutrient-row { padding: 8px 0 7px; }
+    .empty-state { color: var(--muted); font-size: 11px; padding: 20px 0; grid-column: 1 / -1; }
+    .hidden { display: none !important; }
+    .modal-backdrop { display: none; position: fixed; z-index: 4; inset: 0; padding: 18px; background: rgba(19, 34, 26, .38); align-items: center; justify-content: center; }
+    .modal-backdrop.open { display: flex; animation: reveal .18s ease-out; }
+    .modal { width: min(100%, 430px); max-height: 92vh; overflow-y: auto; border-radius: 10px; background: white; box-shadow: 0 18px 70px #14271d30; }
+    .modal-header { display: flex; justify-content: space-between; align-items: start; padding: 20px 22px 15px; border-bottom: 1px solid var(--line); }
+    .modal-header h2 { margin: 0; font: 400 23px "DM Serif Display", serif; }
+    .modal-header p { color: var(--muted); font-size: 10px; margin: 5px 0 0; }
+    .close-button { border: 0; background: none; font-size: 22px; color: var(--muted); cursor: pointer; }
+    .profile-form { padding: 17px 22px 21px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { display: grid; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: #56625a; font-size: 10px; font-weight: 700; }
+    .field input, .field select { height: 38px; width: 100%; border: 1px solid var(--line); border-radius: 5px; padding: 0 9px; background: white; color: var(--ink); font-size: 11px; }
+    .form-footnote { color: var(--muted); font-size: 9px; line-height: 1.55; margin: 14px 0; }
+    .form-actions { display: flex; justify-content: end; gap: 8px; }
+    .toast { position: fixed; z-index: 6; right: 22px; bottom: 20px; padding: 11px 15px; background: var(--forest-deep); color: white; border-radius: 6px; font-size: 11px; box-shadow: 0 5px 20px #0002; opacity: 0; transform: translateY(8px); pointer-events: none; transition: .2s; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .loading { color: var(--muted); font-size: 12px; padding: 36px 0; }
+    @media (max-width: 1100px) {
+      .topbar { padding: 0 28px; }
+      .content { padding: 30px 28px 48px; }
+      .workspace { grid-template-columns: minmax(0, 1fr) 260px; gap: 12px; }
+      .nutrients-view, .shopping-layout, .log-layout { grid-template-columns: minmax(0, 1fr) 245px; gap: 12px; }
+      .meal-numbers { gap: 6px; }
+    }
+    @media (max-width: 820px) {
+      .app-shell { display: block; padding-bottom: 62px; }
+      .sidebar { position: fixed; z-index: 3; inset: auto 0 0; width: 100%; height: 61px; padding: 4px 8px; display: block; border-top: 1px solid #345744; }
+      .brand, .nav-label, .sidebar-bottom { display: none; }
+      .nav-list { height: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+      .nav-button { min-height: 50px; padding: 2px 6px; display: flex; flex-direction: column; justify-content: center; gap: 2px; font-size: 9px; }
+      .nav-symbol { font-size: 15px; }
+      .topbar { height: 54px; padding: 0 20px; }
+      .content { padding: 27px 20px 35px; }
+      .workspace { grid-template-columns: 1fr; }
+      .summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .nutrition-panel { display: grid; grid-template-columns: 1fr 1.2fr; align-items: start; }
+      .coverage-overview { border: 0; }
+      .nutrient-list { grid-row: span 2; }
+      .notice { grid-column: 1 / -1; margin-top: 0; }
+      .nutrients-view, .shopping-layout, .log-layout { grid-template-columns: 1fr; }
+      .info-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+      .info-panel h2 { grid-column: 1 / -1; }
+    }
+    @media (max-width: 560px) {
+      .topbar { padding: 0 15px; }
+      .week-date { font-size: 9px; }
+      .content { padding: 23px 13px 28px; }
+      .page-heading { align-items: start; margin-bottom: 18px; }
+      h1 { font-size: 29px; }
+      .heading-actions { align-self: center; }
+      .heading-actions .button { padding: 0 9px; font-size: 10px; }
+      .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 13px; }
+      .summary { min-height: 83px; padding: 12px; }
+      .summary-value { font-size: 21px; }
+      .panel-head { padding: 14px 13px 12px; }
+      .day-switcher { padding: 10px 8px 6px; gap: 2px; }
+      .day-button { font-size: 8px; }
+      .day-button span { font-size: 10px; }
+      .day-target { margin: 0 11px 9px; padding: 9px; font-size: 9px; }
+      .meal-list { padding: 0 12px 9px; }
+      .meal-button { grid-template-columns: 46px minmax(0, 1fr) auto; gap: 6px; padding: 12px 0; }
+      .meal-time { font-size: 8px; }
+      .meal-name { font-size: 11px; }
+      .meal-detail { max-width: 205px; font-size: 9px; }
+      .meal-numbers { display: grid; gap: 2px; justify-items: end; font-size: 8px; }
+      .meal-numbers strong { font-size: 10px; }
+      .meal-details { margin-left: 52px; }
+      .nutrition-panel { grid-template-columns: 1fr; }
+      .coverage-overview { padding: 14px 14px 10px; }
+      .nutrient-list { grid-row: auto; padding: 0 14px 6px; }
+      .notice { margin: 0 12px 12px; }
+      .table-row { grid-template-columns: minmax(90px, 1fr) minmax(55px, .7fr) 64px 43px; gap: 7px; font-size: 9px; }
+      .table-heading { font-size: 7px; }
+      .nutrient-table { padding: 2px 11px 8px; }
+      .shopping-list { grid-template-columns: 1fr; padding: 6px 13px 13px; }
+      .shopping-progress { margin-left: 13px; }
+      .shopping-tools { gap: 5px; }
+      .search-input { width: 130px; }
+      .log-form { padding: 13px; }
+      .log-entry-list { padding: 0 13px 12px; }
+      .log-day-switcher { padding: 9px 8px 6px; gap: 2px; }
+      .log-day-button { font-size: 9px; }
+      .log-form-tools { align-items: center; }
+      .log-meal-select { max-width: 150px; }
+      .consumed-summary { padding: 13px 13px 10px; }
+      .consumed-list { padding-right: 13px; padding-left: 13px; }
+      .info-panel { display: block; }
+      .info-panel p { margin-bottom: 10px; }
+    }
+    @media print {
+      .sidebar, .topbar, .heading-actions, .day-switcher, .shopping-tools { display: none !important; }
+      .app-shell { display: block; }
+      .content { padding: 0; max-width: none; }
+      body { background: white; }
+      .panel, .summary { break-inside: avoid; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">P</div>
+        <div><span class="brand-name">plant plate</span><span class="brand-caption">NOURISH WITH INTENTION</span></div>
+      </div>
+      <p class="nav-label">Your space</p>
+      <nav class="nav-list">
+        <button class="nav-button active" data-view="week"><span class="nav-symbol" aria-hidden="true">▦</span>Weekly plan</button>
+        <button class="nav-button" data-view="nutrients"><span class="nav-symbol" aria-hidden="true">◉</span>Nutrients</button>
+        <button class="nav-button" data-view="shopping"><span class="nav-symbol" aria-hidden="true">☷</span>Shopping list</button>
+        <button class="nav-button" data-view="foodlog"><span class="nav-symbol" aria-hidden="true">＋</span>Food log</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="profile-button" id="open-profile" aria-label="Edit your profile">
+          <span class="avatar" id="avatar-initials">LP</span>
+          <span class="profile-copy"><span class="profile-name" id="profile-name">Your plan</span><span class="profile-sub">Nutrition profile</span></span>
+          <span class="profile-arrow" aria-hidden="true">›</span>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="crumb">PLANNER <span aria-hidden="true">/</span> <strong id="crumb-label">Weekly plan</strong></div>
+        <div class="week-date" id="week-date"></div>
+      </header>
+      <div class="content">
+        <div class="page-heading">
+          <div>
+            <div class="eyebrow" id="eyebrow">A little more balance, every day</div>
+            <h1 id="page-title">A week that takes care of you.</h1>
+            <p class="heading-note" id="page-note">Plant-powered meals, planned around your needs.</p>
+          </div>
+          <div class="heading-actions">
+            <button class="button" id="print-button" title="Print this plan">Print plan</button>
+            <button class="button primary" id="profile-action">Edit profile</button>
+          </div>
+        </div>
+
+        <section class="summary-grid" aria-label="Average daily macros">
+          <article class="summary"><div class="summary-top">ENERGY <span class="summary-dot"></span></div><div class="summary-value" id="summary-kcal">— <small>kcal</small></div><div class="summary-foot">personalized daily estimate</div></article>
+          <article class="summary"><div class="summary-top">PROTEIN <span class="summary-dot"></span></div><div class="summary-value" id="summary-protein">— <small>g</small></div><div class="summary-foot" id="protein-foot">daily reference — g</div></article>
+          <article class="summary"><div class="summary-top">CARBS <span class="summary-dot"></span></div><div class="summary-value" id="summary-carbs">— <small>g</small></div><div class="summary-foot">weekly menu average</div></article>
+          <article class="summary"><div class="summary-top">FAT <span class="summary-dot"></span></div><div class="summary-value" id="summary-fat">— <small>g</small></div><div class="summary-foot">weekly menu average</div></article>
+          <article class="summary"><div class="summary-top">FIBER <span class="summary-dot"></span></div><div class="summary-value" id="summary-fiber">— <small>g</small></div><div class="summary-foot" id="fiber-foot">daily reference — g</div></article>
+        </section>
+
+        <section class="view active" id="view-week" aria-label="Weekly meal plan">
+          <div class="workspace">
+            <section class="panel">
+              <div class="panel-head"><div><h2 class="panel-title">Your menu</h2><div class="panel-meta">Four meals per day · 28 this week</div></div><button class="button" id="today-button">Today</button></div>
+              <div class="day-switcher" id="day-switcher" role="tablist" aria-label="Choose a day"></div>
+              <div class="day-target"><span>Daily energy plan</span><strong id="day-kcal">— kcal</strong><span>Protein <strong id="day-protein">— g</strong></span></div>
+              <div class="meal-list" id="meal-list"><div class="loading">Putting your week together…</div></div>
+            </section>
+            <aside class="panel nutrition-panel">
+              <div class="panel-head"><div><h2 class="panel-title">Nutrient check-in</h2><div class="panel-meta">Weekly daily average vs. reference</div></div><button class="button" data-go="nutrients">Details</button></div>
+              <div class="coverage-overview"><div class="coverage-score"><strong id="coverage-count">—</strong><span>of 10 on track</span></div><div class="coverage-caption">Based on this week's estimated intake</div></div>
+              <div class="nutrient-list" id="nutrient-list"></div>
+              <div class="notice"><strong>Worth a closer look.</strong> Vitamin B12 and D usually need reliably fortified foods or a supplement in a vegan diet. Iodine varies widely by salt and brand.</div>
+              <div class="gap-guidance" id="gap-guidance"></div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-nutrients" aria-label="Nutrient detail">
+          <div class="nutrients-view">
+            <section class="panel">
+              <div class="panel-head"><div><h2 class="panel-title">Weekly nutrient overview</h2><div class="panel-meta">Average daily intake compared with adult reference values</div></div></div>
+              <div class="nutrient-table" id="nutrient-table"></div>
+            </section>
+            <aside class="panel info-panel">
+              <h2>Small nutrients, big picture.</h2>
+              <p>These are estimates from typical ingredient values. Fortification, brands, cooking, portions and iodized salt can change the real numbers.</p>
+              <p>B12 is not reliably available from unfortified plant foods. Check fortified-food labels and discuss a dependable B12 source with a qualified clinician.</p>
+              <p>Vitamin D and iodine can also be difficult to estimate from a menu alone. This planner is educational, not medical advice.</p>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" id="view-shopping" aria-label="Weekly shopping list">
+          <div class="shopping-layout">
+            <section class="panel">
+              <div class="panel-head"><div><h2 class="panel-title">Your shopping list</h2><div class="panel-meta">Ingredients across all 28 planned meals</div></div><div class="shopping-tools"><input class="search-input" id="shopping-search" type="search" placeholder="Find an ingredient" aria-label="Search ingredients"><button class="button" id="reset-shopping">Reset</button></div></div>
+              <div class="shopping-progress" id="shopping-progress"></div>
+              <div class="shopping-list" id="shopping-list"></div>
+            </section>
+            <aside class="panel info-panel">
+              <h2>One more thing.</h2>
+              <p>Check your pantry before you head out. Ingredients are grouped by name and show how many planned meals use each one.</p>
+              <p>Quantities are not included yet; adjust portions to your household and the recipes you already have on hand.</p>
+            </aside>
+          </div>
+        </section>
+        <section class="view" id="view-foodlog" aria-label="Food log">
+          <div class="log-layout">
+            <section class="panel">
+              <div class="panel-head"><div><h2 class="panel-title">What did you eat?</h2><div class="panel-meta" id="log-day-title">Logged outside the plan</div></div></div>
+              <div class="log-day-switcher" id="log-day-switcher" role="tablist" aria-label="Choose a day to log"></div>
+              <form class="log-form" id="food-log-form">
+                <label for="food-description">Describe the meal and portions</label>
+                <textarea id="food-description" name="description" maxlength="1200" placeholder="Example: 1 cup lentils, 100 g spinach, 1 tbsp tahini" required></textarea>
+                <div class="log-form-tools">
+                  <select class="log-meal-select" id="food-meal-type" aria-label="Meal time">
+                    <option value="Breakfast">Breakfast</option><option value="Lunch">Lunch</option><option value="Dinner">Dinner</option><option value="Snack">Snack</option>
+                  </select>
+                  <button class="button primary" id="log-submit" type="submit">Estimate & add</button>
+                </div>
+                <p class="log-hint">Try common ingredients with amounts like cups, tablespoons, grams, ounces, pieces or servings. Items outside the built-in food list are called out separately.</p>
+                <div class="log-error" id="log-error" role="status" aria-live="polite"></div>
+              </form>
+              <div class="panel-head"><div><h2 class="panel-title">Logged meals</h2><div class="panel-meta">Only entries you add count toward these totals.</div></div></div>
+              <div class="log-entry-list" id="food-log-entries"></div>
+            </section>
+            <aside class="panel nutrition-panel">
+              <div class="panel-head"><div><h2 class="panel-title">Consumed so far</h2><div class="panel-meta">From your logged meals</div></div></div>
+              <div class="consumed-summary"><div class="consumed-energy"><strong id="logged-kcal">0</strong><span>kcal logged</span></div><p id="logged-kcal-target">Daily plan — kcal</p><div class="progress"><span id="logged-kcal-progress"></span></div></div>
+              <div class="consumed-macros">
+                <div class="consumed-macro"><span>Protein</span><strong id="logged-protein">0 g</strong></div>
+                <div class="consumed-macro"><span>Carbs</span><strong id="logged-carbs">0 g</strong></div>
+                <div class="consumed-macro"><span>Fat</span><strong id="logged-fat">0 g</strong></div>
+              </div>
+              <div class="consumed-list" id="consumed-nutrients"></div>
+              <div class="notice"><strong>Not a full-day prediction.</strong> This shows only foods you logged; anything unlisted or forgotten is not included.</div>
+            </aside>
+          </div>
+        </section>
+        <p class="panel-meta" style="margin:18px 2px 0">Nutrition values are approximate and for planning only. Individual needs vary; this tool does not diagnose, treat, or prevent health conditions.</p>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="profile-modal" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header"><div><h2 id="modal-title">Your nutrition profile</h2><p>Used to estimate energy and protein references.</p></div><button class="close-button" id="close-profile" aria-label="Close profile">×</button></div>
+      <form class="profile-form" id="profile-form">
+        <div class="form-grid">
+          <div class="field"><label for="age">Age</label><input id="age" name="age" type="number" min="18" max="80" value="30" required></div>
+          <div class="field"><label for="sex">Reference set</label><select id="sex" name="sex"><option value="female">Female</option><option value="male">Male</option></select></div>
+          <div class="field"><label for="height">Height (cm)</label><input id="height" name="height" type="number" min="140" max="210" value="170" required></div>
+          <div class="field"><label for="weight">Weight (kg)</label><input id="weight" name="weight" type="number" min="40" max="180" step="0.1" value="68" required></div>
+          <div class="field full"><label for="activity">Usual activity</label><select id="activity" name="activity"><option value="1.2">Mostly seated</option><option value="1.45" selected>Lightly active</option><option value="1.7">Moderately active</option><option value="1.9">Very active</option></select></div>
+          <div class="field full"><label for="goal">Your focus</label><select id="goal" name="goal"><option value="lose">Gentle weight loss</option><option value="maintain" selected>Maintain weight</option><option value="gain">Support weight gain</option></select></div>
+        </div>
+        <p class="form-footnote">Estimates use a standard adult energy equation and a general protein reference. They are not appropriate for pregnancy, adolescence, eating-disorder recovery, or individualized clinical care.</p>
+        <div class="form-actions"><button class="button" type="button" id="cancel-profile">Cancel</button><button class="button primary" type="submit">Update my plan</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const nutrients = ["fiber", "calcium", "iron", "omega3", "zinc", "iodine", "b12", "vitamin_d", "folate", "vitamin_c"];
+    const profileDefaults = { age: 30, height: 170, weight: 68, sex: "female", activity: 1.45, goal: "maintain" };
+    const profile = { ...profileDefaults, ...JSON.parse(localStorage.getItem("plantPlateProfile") || "{}") };
+    const checkedItems = new Set(JSON.parse(localStorage.getItem("plantPlateShopping") || "[]"));
+    const foodLogs = JSON.parse(localStorage.getItem("plantPlateFoodLogs") || "{}");
+    let plan;
+    let selectedDay = new Date().getDay() === 0 ? 6 : new Date().getDay() - 1;
+    let toastTimer;
+
+    const format = (number, digits = 0) => Number(number).toLocaleString(undefined, { maximumFractionDigits: digits });
+    const displayValue = (number, unit) => `${format(number, unit === "g" ? 1 : 0)} ${unit}`;
+    const pct = (value, target) => target ? Math.min(100, Math.round(value / target * 100)) : 0;
+    const escapeHtml = value => String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[character]);
+    const shortNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+    function setWeekDate() {
+      const start = new Date();
+      start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+      const end = new Date(start);
+      end.setDate(start.getDate() + 6);
+      const options = { day: "numeric", month: "short" };
+      document.getElementById("week-date").textContent = `${start.toLocaleDateString(undefined, options)} – ${end.toLocaleDateString(undefined, { ...options, year: "numeric" })}`;
+    }
+
+    async function loadPlan() {
+      document.getElementById("meal-list").innerHTML = '<div class="loading">Updating your plan…</div>';
+      try {
+        const response = await fetch("/api/plan", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(profile)
+        });
+        if (!response.ok) throw new Error("Plan request failed");
+        plan = await response.json();
+        renderPlan();
+      } catch (error) {
+        document.getElementById("meal-list").innerHTML = '<div class="loading">Could not load the plan. Check that the local app server is running.</div>';
+      }
+    }
+
+    function renderSummary() {
+      const average = plan.weekly_average;
+      document.getElementById("summary-kcal").innerHTML = `${format(average.kcal)} <small>kcal</small>`;
+      document.getElementById("summary-protein").innerHTML = `${format(average.protein)} <small>g</small>`;
+      document.getElementById("summary-carbs").innerHTML = `${format(average.carbs)} <small>g</small>`;
+      document.getElementById("summary-fat").innerHTML = `${format(average.fat)} <small>g</small>`;
+      document.getElementById("summary-fiber").innerHTML = `${format(average.fiber, 1)} <small>g</small>`;
+      document.getElementById("protein-foot").textContent = `daily reference ${plan.targets.protein} g`;
+      document.getElementById("fiber-foot").textContent = `daily reference ${plan.targets.fiber} g`;
+      const name = profile.name || "Your plan";
+      document.getElementById("profile-name").textContent = name;
+      document.getElementById("avatar-initials").textContent = name.split(/\s+/).map(part => part[0]).join("").slice(0, 2).toUpperCase();
+    }
+
+    function renderDays() {
+      document.getElementById("day-switcher").innerHTML = plan.days.map((day, index) => `<button class="day-button ${index === selectedDay ? "active" : ""}" role="tab" aria-selected="${index === selectedDay}" data-day="${index}"><span>${shortNames[index]}</span>${format(day.totals.kcal / 1000, 1)}k</button>`).join("");
+      document.querySelectorAll(".day-button").forEach(button => button.addEventListener("click", () => {
+        selectedDay = Number(button.dataset.day);
+        renderDays();
+        renderMeals();
+        renderFoodLog();
+      }));
+    }
+
+    function renderMeals() {
+      const day = plan.days[selectedDay];
+      document.getElementById("day-kcal").textContent = `${format(day.totals.kcal)} kcal`;
+      document.getElementById("day-protein").textContent = `${format(day.totals.protein)} g`;
+      document.getElementById("meal-list").innerHTML = day.meals.map(meal => `
+        <article class="meal-row">
+          <button class="meal-button" aria-expanded="false">
+            <span class="meal-time">${meal.category}</span>
+            <span><span class="meal-name">${meal.name}</span><span class="meal-detail">${meal.detail}</span></span>
+            <span class="meal-numbers"><span><strong>${format(meal.kcal)}</strong> kcal</span><span><strong>${format(meal.protein)}</strong>g protein</span><span class="meal-caret" aria-hidden="true">⌄</span></span>
+          </button>
+          <div class="meal-details"><span class="meal-detail-heading">What's in it</span><br>${meal.ingredients.join(" · ")}<div class="macro-strip"><span>Carbs <b>${format(meal.carbs, 1)}g</b></span><span>Fat <b>${format(meal.fat, 1)}g</b></span><span>Fiber <b>${format(meal.fiber, 1)}g</b></span><span>Iron <b>${format(meal.iron, 1)}mg</b></span></div></div>
+        </article>`).join("");
+      document.querySelectorAll(".meal-button").forEach(button => button.addEventListener("click", () => {
+        const details = button.nextElementSibling;
+        const open = button.getAttribute("aria-expanded") === "true";
+        button.setAttribute("aria-expanded", String(!open));
+        details.classList.toggle("open", !open);
+      }));
+    }
+
+    function renderNutrients() {
+      const average = plan.weekly_average;
+      const gapAdvice = {
+        fiber: "Build meals around beans, whole grains, fruit, vegetables and seeds.",
+        calcium: "Choose calcium-fortified soy drink or yogurt, or calcium-set tofu; check labels.",
+        iron: "Include lentils, beans, tofu and seeds alongside vitamin-C-rich produce.",
+        omega3: "Add ground flax or chia, hemp seeds, or walnuts regularly.",
+        zinc: "Include beans, tofu, oats, seeds and nuts across the week.",
+        iodine: "Use iodized salt in modest amounts; sea salt and kelp are unreliable sources.",
+        b12: "Choose a reliable B12-fortified food daily or discuss a dependable source with a clinician.",
+        vitamin_d: "Check plant-drink labels for vitamin D; ask a clinician about a reliable source for your needs.",
+        folate: "Add leafy greens, beans, lentils and citrus fruit.",
+        vitamin_c: "Include peppers, citrus, berries, tomatoes or broccoli daily."
+      };
+      const onTrack = nutrients.filter(key => average[key] >= plan.targets[key]).length;
+      document.getElementById("coverage-count").textContent = onTrack;
+      document.getElementById("nutrient-list").innerHTML = nutrients.map(key => {
+        const meta = plan.nutrients[key];
+        const amount = average[key];
+        const target = plan.targets[key];
+        const percentage = pct(amount, target);
+        const low = amount < target;
+        return `<div class="nutrient-row"><div class="nutrient-line"><strong>${meta.label}</strong><span class="nutrient-number">${displayValue(amount, meta.unit)} / ${displayValue(target, meta.unit)}</span></div><div class="progress"><span class="${low ? "low" : ""}" style="width:${percentage}%"></span></div><div class="coverage-status"><span>${low ? "Below reference" : "At reference"}</span><span class="${low ? "status-low" : ""}">${percentage}%</span></div></div>`;
+      }).join("");
+      const gaps = nutrients.filter(key => average[key] < plan.targets[key]);
+      document.getElementById("gap-guidance").innerHTML = gaps.map(key => `<div class="gap-item"><strong>${plan.nutrients[key].label}:</strong> ${gapAdvice[key]}</div>`).join("");
+      document.getElementById("nutrient-table").innerHTML = `<div class="table-row table-heading"><span>Nutrient</span><span>Coverage</span><span>Average / day</span><span class="table-percent">Reference</span></div>` + nutrients.map(key => {
+        const meta = plan.nutrients[key];
+        const amount = average[key];
+        const target = plan.targets[key];
+        const percentage = pct(amount, target);
+        const low = amount < target;
+        return `<div class="table-row"><strong>${meta.label}</strong><div class="table-progress"><span class="${low ? "low" : ""}" style="width:${percentage}%"></span></div><span>${displayValue(amount, meta.unit)}</span><span class="table-percent">${percentage}%</span></div>`;
+      }).join("");
+    }
+
+    function renderShopping() {
+      const filter = document.getElementById("shopping-search").value.trim().toLowerCase();
+      const items = plan.shopping.filter(([name]) => name.includes(filter));
+      document.getElementById("shopping-progress").innerHTML = `<strong>${checkedItems.size} of ${plan.shopping.length}</strong> items checked`;
+      document.getElementById("shopping-list").innerHTML = items.length ? items.map(([name, count]) => {
+        const checked = checkedItems.has(name);
+        return `<label class="shopping-item ${checked ? "checked" : ""}"><input type="checkbox" data-item="${name}" ${checked ? "checked" : ""}><span>${name}</span><span class="item-count">${count} meals</span></label>`;
+      }).join("") : '<div class="empty-state">No ingredients match that search.</div>';
+      document.querySelectorAll(".shopping-item input").forEach(input => input.addEventListener("change", () => {
+        input.checked ? checkedItems.add(input.dataset.item) : checkedItems.delete(input.dataset.item);
+        localStorage.setItem("plantPlateShopping", JSON.stringify([...checkedItems]));
+        renderShopping();
+      }));
+    }
+
+    function renderFoodLogDays() {
+      const dayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+      document.getElementById("log-day-switcher").innerHTML = dayNames.map((day, index) => `<button class="log-day-button ${index === selectedDay ? "active" : ""}" role="tab" aria-selected="${index === selectedDay}" data-log-day="${index}">${shortNames[index]}</button>`).join("");
+      document.querySelectorAll(".log-day-button").forEach(button => button.addEventListener("click", () => {
+        selectedDay = Number(button.dataset.logDay);
+        renderDays();
+        renderMeals();
+        renderFoodLog();
+      }));
+      document.getElementById("log-day-title").textContent = `Entries for ${dayNames[selectedDay]}`;
+    }
+
+    function renderFoodLog() {
+      if (!plan) return;
+      renderFoodLogDays();
+      const entries = foodLogs[selectedDay] || [];
+      const consumed = Object.fromEntries(["kcal", "protein", "carbs", "fat", ...nutrients].map(key => [key, 0]));
+      for (const entry of entries) {
+        for (const key of Object.keys(consumed)) consumed[key] += Number(entry.result?.totals?.[key] || 0);
+      }
+
+      document.getElementById("logged-kcal").textContent = format(consumed.kcal);
+      document.getElementById("logged-kcal-target").textContent = `Daily plan ${format(plan.days[selectedDay].totals.kcal)} kcal`;
+      document.getElementById("logged-kcal-progress").style.width = `${pct(consumed.kcal, plan.days[selectedDay].totals.kcal)}%`;
+      document.getElementById("logged-protein").textContent = `${format(consumed.protein, 1)} g`;
+      document.getElementById("logged-carbs").textContent = `${format(consumed.carbs, 1)} g`;
+      document.getElementById("logged-fat").textContent = `${format(consumed.fat, 1)} g`;
+      document.getElementById("consumed-nutrients").innerHTML = nutrients.map(key => {
+        const meta = plan.nutrients[key];
+        const percentage = pct(consumed[key], plan.targets[key]);
+        return `<div class="nutrient-row"><div class="nutrient-line"><strong>${meta.label}</strong><span class="nutrient-number">${displayValue(consumed[key], meta.unit)} / ${displayValue(plan.targets[key], meta.unit)}</span></div><div class="progress"><span style="width:${percentage}%"></span></div><div class="coverage-status"><span>Logged so far</span><span>${percentage}%</span></div></div>`;
+      }).join("");
+
+      const list = document.getElementById("food-log-entries");
+      list.innerHTML = entries.length ? entries.slice().reverse().map(entry => {
+        const names = entry.result.items.map(item => item.name).join(", ");
+        const recognized = names ? `Recognized: ${escapeHtml(names)}` : "No foods matched the built-in reference.";
+        const warnings = entry.result.unrecognized.length ? `<div class="log-entry-warning">Not included in totals: ${escapeHtml(entry.result.unrecognized.join(", "))}</div>` : "";
+        const time = new Date(entry.createdAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+        return `<article class="log-entry"><div class="log-entry-top"><div><span class="log-entry-meal">${escapeHtml(entry.meal)}</span> <span class="log-entry-time">${time}</span></div><button class="log-delete" data-delete-log="${escapeHtml(entry.id)}" aria-label="Delete ${escapeHtml(entry.meal)} entry">Delete</button></div><div class="log-entry-description">${escapeHtml(entry.description)}</div><div class="log-entry-estimate">${recognized}<br><strong>${format(entry.result.totals.kcal)} kcal · ${format(entry.result.totals.protein, 1)} g protein · ${format(entry.result.totals.fiber, 1)} g fiber</strong></div>${warnings}</article>`;
+      }).join("") : '<div class="log-empty">Nothing logged for this day yet. Add a meal above to see your estimated intake.</div>';
+      list.querySelectorAll("[data-delete-log]").forEach(button => button.addEventListener("click", () => {
+        foodLogs[selectedDay] = (foodLogs[selectedDay] || []).filter(entry => String(entry.id) !== button.dataset.deleteLog);
+        localStorage.setItem("plantPlateFoodLogs", JSON.stringify(foodLogs));
+        renderFoodLog();
+        showToast("Meal removed from your log.");
+      }));
+    }
+
+    function renderPlan() {
+      renderSummary();
+      renderDays();
+      renderMeals();
+      renderNutrients();
+      renderShopping();
+      renderFoodLog();
+    }
+
+    function showView(name) {
+      const labels = { week: "Weekly plan", nutrients: "Nutrients", shopping: "Shopping list", foodlog: "Food log" };
+      const headings = { week: ["A little more balance, every day", "A week that takes care of you.", "Plant-powered meals, planned around your needs."], nutrients: ["The details behind the plate", "Nourishment, in the numbers.", "A weekly average against general adult reference values."], shopping: ["A thoughtful list, ready to go", "Everything for the week.", "Ingredients from your 28 planned meals."], foodlog: ["Your day, as it really happened", "Log what you ate.", "Add meals outside the plan and see estimated nutrition so far."] };
+      document.querySelectorAll(".nav-button").forEach(button => button.classList.toggle("active", button.dataset.view === name));
+      document.querySelectorAll(".view").forEach(view => view.classList.toggle("active", view.id === `view-${name}`));
+      document.getElementById("crumb-label").textContent = labels[name];
+      document.getElementById("eyebrow").textContent = headings[name][0];
+      document.getElementById("page-title").textContent = headings[name][1];
+      document.getElementById("page-note").textContent = headings[name][2];
+    }
+
+    function openProfile() {
+      for (const [key, value] of Object.entries(profile)) {
+        const field = document.getElementById(key);
+        if (field) field.value = value;
+      }
+      document.getElementById("profile-modal").classList.add("open");
+      document.getElementById("age").focus();
+    }
+
+    function closeProfile() { document.getElementById("profile-modal").classList.remove("open"); }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    document.querySelectorAll(".nav-button").forEach(button => button.addEventListener("click", () => showView(button.dataset.view)));
+    document.querySelectorAll("[data-go]").forEach(button => button.addEventListener("click", () => showView(button.dataset.go)));
+    document.getElementById("profile-action").addEventListener("click", openProfile);
+    document.getElementById("open-profile").addEventListener("click", openProfile);
+    document.getElementById("close-profile").addEventListener("click", closeProfile);
+    document.getElementById("cancel-profile").addEventListener("click", closeProfile);
+    document.getElementById("profile-modal").addEventListener("click", event => { if (event.target.id === "profile-modal") closeProfile(); });
+    document.addEventListener("keydown", event => { if (event.key === "Escape") closeProfile(); });
+    document.getElementById("profile-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      for (const [key, value] of data.entries()) profile[key] = ["age", "height", "weight", "activity"].includes(key) ? Number(value) : value;
+      localStorage.setItem("plantPlateProfile", JSON.stringify(profile));
+      closeProfile();
+      await loadPlan();
+      showToast("Your plan has been updated.");
+    });
+    document.getElementById("food-log-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const descriptionField = document.getElementById("food-description");
+      const submitButton = document.getElementById("log-submit");
+      const error = document.getElementById("log-error");
+      error.textContent = "";
+      submitButton.disabled = true;
+      submitButton.textContent = "Estimating…";
+      try {
+        const response = await fetch("/api/estimate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ description: descriptionField.value })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || "Could not estimate that meal.");
+        if (!foodLogs[selectedDay]) foodLogs[selectedDay] = [];
+        foodLogs[selectedDay].push({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          meal: document.getElementById("food-meal-type").value,
+          description: descriptionField.value.trim(),
+          createdAt: new Date().toISOString(),
+          result
+        });
+        localStorage.setItem("plantPlateFoodLogs", JSON.stringify(foodLogs));
+        form.reset();
+        renderFoodLog();
+        showToast("Meal added to your food log.");
+      } catch (requestError) {
+        error.textContent = requestError.message;
+      } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = "Estimate & add";
+      }
+    });
+    document.getElementById("print-button").addEventListener("click", () => window.print());
+    document.getElementById("today-button").addEventListener("click", () => {
+      selectedDay = new Date().getDay() === 0 ? 6 : new Date().getDay() - 1;
+      renderDays();
+      renderMeals();
+      renderFoodLog();
+    });
+    document.getElementById("shopping-search").addEventListener("input", renderShopping);
+    document.getElementById("reset-shopping").addEventListener("click", () => {
+      checkedItems.clear();
+      localStorage.setItem("plantPlateShopping", "[]");
+      renderShopping();
+      showToast("Shopping list reset.");
+    });
+
+    setWeekDate();
+    loadPlan();
+  </script>
+</body>
+</html>
